@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>조기축구 신뢰 매칭 PoC</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" class="svg-sprite">
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <path d="m21 21-4.3-4.3" />
+        <circle cx="11" cy="11" r="7" />
+      </symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24">
+        <path d="M8 21h8" />
+        <path d="M12 17v4" />
+        <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+        <path d="M7 6H4a3 3 0 0 0 3 3" />
+        <path d="M17 6h3a3 3 0 0 1-3 3" />
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-5" />
+      </symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+        <circle cx="9.5" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.9" />
+        <path d="M16 3.1a4 4 0 0 1 0 7.8" />
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M3 10h18" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m20 6-11 11-5-5" />
+      </symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24">
+        <path d="M8 6h13" />
+        <path d="M8 12h13" />
+        <path d="M8 18h13" />
+        <path d="M3 6h.01" />
+        <path d="M3 12h.01" />
+        <path d="M3 18h.01" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="rail">
+        <div class="brand">
+          <span class="brand-mark">P9</span>
+          <span class="brand-name">Pitch99</span>
+        </div>
+        <nav class="nav-tabs" aria-label="주요 화면">
+          <button class="nav-tab active" data-view="match">
+            <svg><use href="#icon-search" /></svg>
+            매칭
+          </button>
+          <button class="nav-tab" data-view="finder">
+            <svg><use href="#icon-target" /></svg>
+            팀찾기
+          </button>
+          <button class="nav-tab" data-view="recruit">
+            <svg><use href="#icon-list" /></svg>
+            팀구인
+          </button>
+          <button class="nav-tab" data-view="transfer">
+            <svg><use href="#icon-calendar" /></svg>
+            양도
+          </button>
+          <button class="nav-tab" data-view="players">
+            <svg><use href="#icon-users" /></svg>
+            용병
+          </button>
+          <button class="nav-tab" data-view="myteam">
+            <svg><use href="#icon-check" /></svg>
+            내 팀
+          </button>
+          <button class="nav-tab" data-view="trust">
+            <svg><use href="#icon-shield" /></svg>
+            평판
+          </button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Seoul Amateur Football Network</p>
+            <h1>조기축구 신뢰 매칭 PoC</h1>
+          </div>
+          <div class="top-actions">
+            <button class="secondary-button" id="loginToggle">
+              <svg><use href="#icon-users" /></svg>
+              로그인
+            </button>
+            <button class="icon-button" id="resetFilters" title="필터 초기화" aria-label="필터 초기화">
+              <svg><use href="#icon-target" /></svg>
+            </button>
+            <button class="primary-button" id="openRecruitFromTop">
+              <svg><use href="#icon-plus" /></svg>
+              팀구인 등록
+            </button>
+          </div>
+        </header>
+
+        <div class="content-stage">
+          <aside class="ad-rail" aria-label="스폰서 링크">
+            <a class="ad-unit" href="#transfer">
+              <span>구장 양도</span>
+              <strong>이번 주 새벽 슬롯</strong>
+              <small>강서·양천권 우선 노출</small>
+            </a>
+            <a class="ad-unit" href="#players">
+              <span>용품 공동구매</span>
+              <strong>팀 조끼·공인구</strong>
+              <small>구단 단위 견적 연결</small>
+            </a>
+          </aside>
+
+          <div class="view-stack">
+        <section class="view active" id="match">
+          <div class="match-grid">
+            <form class="filter-panel" id="matchFilters">
+              <div class="filter-heading">
+                <span>조건</span>
+                <strong id="resultCount">0팀</strong>
+              </div>
+
+              <label>
+                지역
+                <select name="region">
+                  <option value="all">전체</option>
+                  <option value="서울 동북">서울 동북</option>
+                  <option value="서울 서북">서울 서북</option>
+                  <option value="서울 동남">서울 동남</option>
+                  <option value="서울 서남">서울 서남</option>
+                  <option value="경기 남부">경기 남부</option>
+                  <option value="경기 북부">경기 북부</option>
+                  <option value="인천">인천</option>
+                  <option value="강원">강원</option>
+                  <option value="대전/세종/충청">대전/세종/충청</option>
+                  <option value="광주/전라">광주/전라</option>
+                  <option value="대구/경북">대구/경북</option>
+                  <option value="부산/울산/경남">부산/울산/경남</option>
+                  <option value="제주">제주</option>
+                </select>
+              </label>
+
+              <label>
+                요일
+                <select name="day">
+                  <option value="all">전체</option>
+                  <option value="토">토요일</option>
+                  <option value="일">일요일</option>
+                  <option value="평일">평일</option>
+                </select>
+              </label>
+
+              <label>
+                시작 시간
+                <select name="time">
+                  <option value="all">전체</option>
+                  <option value="early">06:00-08:00</option>
+                  <option value="morning">09:00-12:00</option>
+                  <option value="afternoon">13:00-17:00</option>
+                  <option value="night">18:00 이후</option>
+                </select>
+              </label>
+
+              <label>
+                경기 방식
+                <select name="format">
+                  <option value="all">전체</option>
+                  <option value="11v11">11v11</option>
+                  <option value="8v8">8v8</option>
+                  <option value="풋살">풋살</option>
+                </select>
+              </label>
+
+              <label>
+                선출 조건
+                <select name="policy">
+                  <option value="all">전체</option>
+                  <option value="비선출">비선출</option>
+                  <option value="선출 제한">선출 제한</option>
+                  <option value="오픈">오픈</option>
+                </select>
+              </label>
+
+              <label>
+                팀 레이팅
+                <input type="range" min="1250" max="1800" value="1550" step="25" name="rating" />
+                <output id="ratingOutput">1550 이하</output>
+              </label>
+            </form>
+
+            <section class="team-board" aria-live="polite">
+              <div class="visual-band">
+                <img src="assets/league-ops-visual.jpg" alt="새벽 축구장과 대회 운영 장비" />
+                <div class="band-copy">
+                  <span>이번 주 매칭 큐</span>
+                  <strong>42경기</strong>
+                </div>
+                <div class="band-copy">
+                  <span>검증 경기 결과</span>
+                  <strong>1,284건</strong>
+                </div>
+                <div class="band-copy">
+                  <span>동의 기반 경력 인증</span>
+                  <strong>318명</strong>
+                </div>
+              </div>
+
+              <div class="board-toolbar">
+                <div>
+                  <p class="eyebrow">상대팀 탐색</p>
+                  <h2>조건에 맞는 팀</h2>
+                </div>
+                <div class="toolbar-controls">
+                  <div class="segmented" role="tablist" aria-label="보기">
+                    <button type="button" class="segment active" data-team-view="cards">카드</button>
+                    <button type="button" class="segment" data-team-view="cafe">
+                      <svg><use href="#icon-list" /></svg>
+                      목록
+                    </button>
+                  </div>
+                  <div class="segmented" role="tablist" aria-label="정렬">
+                    <button type="button" class="segment active" data-sort="fit">적합도</button>
+                    <button type="button" class="segment" data-sort="reputation">평판</button>
+                    <button type="button" class="segment" data-sort="rating">레이팅</button>
+                    <button type="button" class="segment" data-sort="trust">신뢰도</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="team-list" id="teamList"></div>
+            </section>
+
+            <aside class="queue-panel">
+              <div class="queue-header">
+                <span>매칭 요청</span>
+                <strong id="queueCount">0</strong>
+              </div>
+              <div class="queue-list" id="matchQueue"></div>
+              <div class="queue-footer">
+                <span>예상 레이팅 편차</span>
+                <strong id="queueDelta">-</strong>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="finder">
+          <div class="sub-tabs" aria-label="팀찾기 하위 화면">
+            <button class="sub-tab active" data-finder-mode="teams" type="button">구인팀 찾기</button>
+            <button class="sub-tab" data-finder-mode="recommend" type="button">추천받기</button>
+          </div>
+          <div class="finder-grid">
+            <section class="finder-panel finder-pane active" data-finder-pane="teams">
+              <div class="section-title">
+                <p class="eyebrow">For Players</p>
+                <h2>지역으로 구인팀 찾기</h2>
+              </div>
+
+              <div class="finder-filters" aria-label="팀찾기 필터">
+                <div>
+                  <span>전국</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip active" data-finder-region="all" type="button">전체</button>
+                  </div>
+                </div>
+                <div>
+                  <span>서울</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip" data-finder-region="서울 동북" type="button">동북</button>
+                    <button class="region-chip" data-finder-region="서울 서북" type="button">서북</button>
+                    <button class="region-chip" data-finder-region="서울 동남" type="button">동남</button>
+                    <button class="region-chip" data-finder-region="서울 서남" type="button">서남</button>
+                  </div>
+                </div>
+                <div>
+                  <span>경기</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip" data-finder-region="인천" type="button">인천</button>
+                    <button class="region-chip" data-finder-region="경기 남부" type="button">남부</button>
+                    <button class="region-chip" data-finder-region="경기 북부" type="button">북부</button>
+                  </div>
+                </div>
+                <div>
+                  <span>중부</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip" data-finder-region="강원" type="button">강원</button>
+                    <button class="region-chip" data-finder-region="대전/세종/충청" type="button">대전·세종·충청</button>
+                  </div>
+                </div>
+                <div>
+                  <span>남부</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip" data-finder-region="광주/전라" type="button">광주·전라</button>
+                    <button class="region-chip" data-finder-region="대구/경북" type="button">대구·경북</button>
+                    <button class="region-chip" data-finder-region="부산/울산/경남" type="button">부산·울산·경남</button>
+                    <button class="region-chip" data-finder-region="제주" type="button">제주</button>
+                  </div>
+                </div>
+                <div>
+                  <span>시간</span>
+                  <div class="region-chip-row">
+                    <button class="region-chip active" data-finder-time="all" type="button">전체</button>
+                    <button class="region-chip" data-finder-time="early" type="button">새벽</button>
+                    <button class="region-chip" data-finder-time="morning" type="button">오전</button>
+                    <button class="region-chip" data-finder-time="midday" type="button">10:00-16:00</button>
+                    <button class="region-chip" data-finder-time="afternoon" type="button">오후</button>
+                    <button class="region-chip" data-finder-time="night" type="button">야간</button>
+                  </div>
+                </div>
+                <div>
+                  <span>직접 범위</span>
+                  <div class="time-range-controls">
+                    <input id="finderTimeStart" type="time" value="10:00" aria-label="가능 시작 시간" />
+                    <input id="finderTimeEnd" type="time" value="16:00" aria-label="가능 종료 시간" />
+                    <button class="secondary-button" id="applyFinderTime" type="button">적용</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="finder-team-toolbar">
+                <div>
+                  <p class="eyebrow">Recruiting Teams</p>
+                  <h2 id="finderRegionTitle">전체 구인팀</h2>
+                </div>
+                <strong id="finderTeamCount">0팀</strong>
+              </div>
+
+              <div class="finder-team-list" id="finderTeamList"></div>
+            </section>
+
+            <section class="finder-panel finder-pane" data-finder-pane="recommend">
+              <div class="section-title">
+                <p class="eyebrow">AI Recommend</p>
+                <h2>글로 말해서 추천 받기</h2>
+              </div>
+
+              <form class="ai-recommend-form" id="recommendForm">
+                <label>
+                  원하는 상황
+                  <textarea name="query" rows="5">부산에서 일요일 오전 10시부터 오후 4시 사이에 뛰고 싶고, 30대가 많고 비선출 위주의 11대11 팀을 찾고 싶어요.</textarea>
+                </label>
+                <button class="primary-button full" type="submit">
+                  <svg><use href="#icon-search" /></svg>
+                  추천 받기
+                </button>
+              </form>
+
+              <div class="recommendation-list" id="recommendationList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="recruit">
+          <div class="recruit-grid">
+            <section class="parser-panel">
+              <div class="section-title">
+                <p class="eyebrow">AI Intake</p>
+                <h2>팀 구인글 자동 정리</h2>
+              </div>
+
+              <form class="post-parser" id="postParserForm">
+                <label>
+                  카페식 모집글
+                  <textarea name="post" rows="14">1. 팀명 : FC락
+
+2. 창단년도 : 2022
+
+3. 현재 회원 : 27
+
+4. 모임 지역 : 강서양천구로부천인천 강서지역30분 이내
+
+5. 모임 시간 : 일요일 오전6~10시 (주로 6시, 동계는 ~8시)
+
+6. 주 연령대 : 20후반~40초반
+
+7. 실력(상/중/하) 하하
+
+8. 모집 포지션 : 미드필더, 골키퍼 (회비면제)
+
+9. 가입비 : 없음
+
+10. 월회비 : 20000
+
+11. 드리는 말씀 :
+》0103630096사
+
+
+》 이기는 것도 좋지만 승리보단 웃으면서 재밌게 즐기며 경기하는 팀이고 나이는 20대 후반부터 가입받고있습니다.
+우선적으로 수비초보분들은 받지않고있고 미드, 공격라인 위주로 신청받고 있습니다. 잘하진 못해도 열정있게 참석하시고 열심히 뛰시는분들을 환영합니다.
+기본기 있으신분 모집중이고 참석잘하시고 열정!!!!있고 매너필수, 승부도 중요하지만 친목도모의 의미도 있으니 승부보다는 팀원들과 잘 어울리며 화목하게 지내실분 모집합니다.
+너무 거칠게 차시거나 매너없으신분, 승부욕이 과하여 팀원들에게 투덜대거나 싸움 등 팀분위기를 해치는 분들은 가입불가/ 차후 강퇴조치 합니다.
+월에 2회이상 열정있게 꾸준히 나와서 차시는 분 환영합니다.
+
+드론촬영하여 경기내용 보관기록중입니다. 부담없이 나오셔서 두세번 차보시고 가입결정하시면 됩니다.</textarea>
+                </label>
+                <label>
+                  드론/유튜브 URL
+                  <input name="mediaUrl" placeholder="https://youtube.com/@team 또는 경기 영상 링크" />
+                </label>
+                <div class="parser-actions">
+                  <button class="secondary-button" type="submit">
+                    <svg><use href="#icon-list" /></svg>
+                    AI로 양식화
+                  </button>
+                  <button class="primary-button" id="saveParsedRecruit" type="button">
+                    <svg><use href="#icon-plus" /></svg>
+                    구인글 등록
+                  </button>
+                  <button class="secondary-button" id="clearLocalRecruits" type="button">
+                    저장글 초기화
+                  </button>
+                </div>
+                <p class="form-status" id="recruitSaveStatus" aria-live="polite"></p>
+              </form>
+
+              <div class="parsed-card" id="parsedPost"></div>
+            </section>
+
+            <section class="recruit-board">
+              <div class="section-title">
+                <p class="eyebrow">Structured Posts</p>
+                <h2>구인 게시판 미리보기</h2>
+              </div>
+              <div class="recruit-post-list" id="recruitPostList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="transfer">
+          <div class="transfer-grid">
+            <form class="transfer-form" id="transferForm">
+              <div class="section-title">
+                <p class="eyebrow">Slot Market</p>
+                <h2>운동장·매치 양도 등록</h2>
+              </div>
+
+              <label>
+                양도 유형
+                <select name="type">
+                  <option value="운동장 양도">운동장 양도</option>
+                  <option value="매치 양도">매치 양도</option>
+                  <option value="대관 동행">대관 동행</option>
+                </select>
+              </label>
+
+              <label>
+                제목
+                <input name="title" value="강서 새벽 06-08 인조잔디 양도" />
+              </label>
+
+              <div class="two-col">
+                <label>
+                  지역
+                  <input name="region" value="강서/양천" />
+                </label>
+
+                <label>
+                  구장
+                  <input name="venue" value="마곡 인조잔디구장" />
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  날짜
+                  <input name="date" type="date" value="2026-06-07" />
+                </label>
+
+                <label>
+                  시간
+                  <input name="time" value="06:00-08:00" />
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  비용
+                  <input name="fee" value="80,000원" />
+                </label>
+
+                <label>
+                  연락처
+                  <input name="contact" value="0103630096" />
+                </label>
+              </div>
+
+              <label>
+                조건/메모
+                <textarea name="note" rows="5">예약자 명의 변경 가능하고, 비 오는 경우 구장 규정에 따릅니다. 매너 있게 확정 가능한 팀 우선입니다.</textarea>
+              </label>
+
+              <button class="primary-button full" type="submit">
+                <svg><use href="#icon-plus" /></svg>
+                양도글 등록
+              </button>
+              <p class="form-status" id="transferStatus" aria-live="polite"></p>
+            </form>
+
+            <section class="transfer-board">
+              <div class="section-title">
+                <p class="eyebrow">Available Slots</p>
+                <h2>양도 게시판</h2>
+              </div>
+              <div class="transfer-list" id="transferList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="league">
+          <div class="league-grid">
+            <form class="league-builder" id="leagueForm">
+              <div class="section-title">
+                <p class="eyebrow">League Studio</p>
+                <h2>자체 대회 생성</h2>
+              </div>
+
+              <label>
+                대회명
+                <input name="name" value="성북 일요 06 리그" />
+              </label>
+
+              <div class="two-col">
+                <label>
+                  지역
+                  <select name="region">
+                    <option value="서울 동북">서울 동북</option>
+                    <option value="서울 서북">서울 서북</option>
+                    <option value="서울 동남">서울 동남</option>
+                    <option value="서울 서남">서울 서남</option>
+                    <option value="경기 남부">경기 남부</option>
+                    <option value="경기 북부">경기 북부</option>
+                    <option value="인천">인천</option>
+                    <option value="강원">강원</option>
+                    <option value="대전/세종/충청">대전/세종/충청</option>
+                    <option value="광주/전라">광주/전라</option>
+                    <option value="대구/경북">대구/경북</option>
+                    <option value="부산/울산/경남">부산/울산/경남</option>
+                    <option value="제주">제주</option>
+                  </select>
+                </label>
+
+                <label>
+                  슬롯
+                  <input type="number" name="slots" min="4" max="12" value="6" />
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  첫 경기
+                  <input type="date" name="startDate" value="2026-06-07" />
+                </label>
+
+                <label>
+                  킥오프
+                  <input type="time" name="kickoff" value="06:00" />
+                </label>
+              </div>
+
+              <label>
+                포맷
+                <select name="type">
+                  <option value="round">풀리그</option>
+                  <option value="knockout">토너먼트</option>
+                  <option value="hybrid">조별+토너먼트</option>
+                </select>
+              </label>
+
+              <label>
+                선출 규정
+                <select name="policy">
+                  <option value="비선출">비선출 전용</option>
+                  <option value="선출 제한" selected>선출 최대 1명</option>
+                  <option value="오픈">오픈</option>
+                </select>
+              </label>
+
+              <label>
+                홈 구장
+                <input name="venue" value="성북구민운동장" />
+              </label>
+
+              <button class="primary-button full" type="submit">
+                <svg><use href="#icon-calendar" /></svg>
+                일정 초안 생성
+              </button>
+            </form>
+
+            <section class="league-preview">
+              <div class="preview-header">
+                <div>
+                  <p class="eyebrow">Draft</p>
+                  <h2 id="leagueTitle">성북 일요 06 리그</h2>
+                </div>
+                <span class="status-pill">모집중</span>
+              </div>
+
+              <div class="metric-row">
+                <div>
+                  <span>참가팀</span>
+                  <strong id="leagueSlots">6팀</strong>
+                </div>
+                <div>
+                  <span>평균 레이팅</span>
+                  <strong id="leagueAvg">-</strong>
+                </div>
+                <div>
+                  <span>전력 편차</span>
+                  <strong id="leagueSpread">-</strong>
+                </div>
+              </div>
+
+              <div class="invited-teams" id="invitedTeams"></div>
+
+              <div class="fixture-header">
+                <h3>경기 일정</h3>
+                <button class="secondary-button" id="rotateFixtures" type="button">대진 재생성</button>
+              </div>
+              <div class="fixture-list" id="fixtureList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="myteam">
+          <div class="myteam-grid">
+            <section class="login-panel" id="loginGate">
+              <div class="section-title">
+                <p class="eyebrow">Team Account</p>
+                <h2>팀 등록을 시작하세요</h2>
+              </div>
+              <div class="benefit-grid">
+                <div class="benefit-item">
+                  <strong>상대 선출 수 열람</strong>
+                  <span>등록 팀끼리 경기 전력 정보를 서로 공개</span>
+                </div>
+                <div class="benefit-item">
+                  <strong>매칭 우선 노출</strong>
+                  <span>인증 선수가 많을수록 검색 결과 상단 배치</span>
+                </div>
+                <div class="benefit-item">
+                  <strong>대회 자동 참가</strong>
+                  <span>규정에 맞는 리그와 토너먼트 추천</span>
+                </div>
+                <div class="benefit-item">
+                  <strong>용병 신뢰 배지</strong>
+                  <span>인증된 선수는 초대와 정산 이력 연결</span>
+                </div>
+              </div>
+              <button class="primary-button full" id="loginFromGate" type="button">
+                <svg><use href="#icon-users" /></svg>
+                주장 계정으로 로그인
+              </button>
+            </section>
+
+            <section class="roster-workbench" id="teamWorkbench" hidden>
+              <div class="workbench-header">
+                <div>
+                  <p class="eyebrow">Seongbuk Dawn FC</p>
+                  <h2>성북 새벽FC 선수 등록</h2>
+                </div>
+                <span class="status-pill" id="profileScore">프로필 0%</span>
+              </div>
+
+              <div class="metric-row">
+                <div>
+                  <span>등록 선수</span>
+                  <strong id="rosterCount">0명</strong>
+                </div>
+                <div>
+                  <span>KFA 동의 인증</span>
+                  <strong id="rosterVerified">0명</strong>
+                </div>
+                <div>
+                  <span>선출 공개</span>
+                  <strong id="rosterPro">0명</strong>
+                </div>
+              </div>
+
+              <div class="roster-layout">
+                <form class="registration-panel" id="playerForm">
+                  <div class="section-title compact">
+                    <p class="eyebrow">Quick Add</p>
+                    <h2>선수 추가</h2>
+                  </div>
+
+                  <div class="two-col">
+                    <label>
+                      이름
+                      <input name="name" value="강준호" />
+                    </label>
+                    <label>
+                      포지션
+                      <select name="pos">
+                        <option>GK</option>
+                        <option selected>CB</option>
+                        <option>DM</option>
+                        <option>CM</option>
+                        <option>ST</option>
+                        <option>WB</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div class="two-col">
+                    <label>
+                      출생연도
+                      <input name="birthYear" inputmode="numeric" value="1991" />
+                    </label>
+                    <label>
+                      경력
+                      <select name="career">
+                        <option value="비선출">비선출</option>
+                        <option value="선수출신">선수출신</option>
+                        <option value="확인필요">확인필요</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <label>
+                    KFA 등록번호
+                    <input name="kfaId" placeholder="선택 입력" />
+                  </label>
+
+                  <label class="check-row">
+                    <input type="checkbox" name="consent" />
+                    KFA 선수등록 이력 조회 동의
+                  </label>
+
+                  <button class="primary-button full" type="submit">
+                    <svg><use href="#icon-plus" /></svg>
+                    등록
+                  </button>
+                </form>
+
+                <section class="sync-panel">
+                  <div>
+                    <p class="eyebrow">KFA Connect</p>
+                    <h2>일괄 등록</h2>
+                  </div>
+                  <div class="sync-card">
+                    <span>주장 동의</span>
+                    <strong>선수명 · 생년 · 등록번호 매칭</strong>
+                    <button class="secondary-button full" id="importKfaSample" type="button">샘플 명단 불러오기</button>
+                  </div>
+                  <div class="sync-card">
+                    <span>가입 베네핏</span>
+                    <strong id="rosterReward">상대 공개권 대기</strong>
+                  </div>
+                </section>
+              </div>
+
+              <div class="roster-header">
+                <h3>등록 명단</h3>
+                <span id="rosterNotice">등록된 선수 정보는 경기 매칭 조건과 대회 규정 검증에 반영됩니다</span>
+              </div>
+              <div class="roster-list" id="rosterList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="players">
+          <div class="section-title">
+            <p class="eyebrow">Mercenary Pool</p>
+            <h2>용병 구인/구직</h2>
+          </div>
+          <div class="player-grid" id="playerGrid"></div>
+        </section>
+
+        <section class="view" id="trust">
+          <div class="trust-grid">
+            <section>
+              <div class="section-title">
+                <p class="eyebrow">Reputation Layer</p>
+                <h2>평판과 사고 이력</h2>
+              </div>
+              <div class="trust-steps">
+                <div>
+                  <strong>1</strong>
+                  <span>경기 결과와 후기는 양 팀 승인</span>
+                </div>
+                <div>
+                  <strong>2</strong>
+                  <span>노쇼, 지각, 거친 플레이는 유형화</span>
+                </div>
+                <div>
+                  <strong>3</strong>
+                  <span>이의제기 종료 후 평판 점수 반영</span>
+                </div>
+              </div>
+
+              <form class="reputation-entry" id="reputationForm">
+                <div class="section-title compact">
+                  <p class="eyebrow">Post Match</p>
+                  <h2>경기 후 평가</h2>
+                </div>
+
+                <label>
+                  상대팀
+                  <select name="team" id="reviewTeam"></select>
+                </label>
+
+                <div class="two-col">
+                  <label>
+                    별점
+                    <select name="stars">
+                      <option value="5">5점</option>
+                      <option value="4" selected>4점</option>
+                      <option value="3">3점</option>
+                      <option value="2">2점</option>
+                      <option value="1">1점</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    불만 유형
+                    <select name="complaint">
+                      <option value="없음">없음</option>
+                      <option value="노쇼">노쇼</option>
+                      <option value="지각">지각</option>
+                      <option value="거친 플레이">거친 플레이</option>
+                      <option value="선출 미고지">선출 미고지</option>
+                      <option value="결과 미승인">결과 미승인</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="check-row">
+                  <input type="checkbox" name="noShow" />
+                  노쇼 또는 경기 취소 책임 있음
+                </label>
+
+                <label>
+                  메모
+                  <input name="note" value="경기 진행 매너가 좋았고 시간 약속을 지켰습니다" />
+                </label>
+
+                <button class="primary-button full" type="submit">
+                  <svg><use href="#icon-check" /></svg>
+                  평판 반영
+                </button>
+              </form>
+            </section>
+            <section class="ranking-panel">
+              <div class="ranking-header">
+                <h2>평판 보드</h2>
+                <span>개인정보는 검색 가능 범위만 마스킹</span>
+              </div>
+              <div class="reputation-controls">
+                <div class="segmented" role="tablist" aria-label="평판 유형">
+                  <button class="segment active" data-reputation-mode="team" type="button">팀</button>
+                  <button class="segment" data-reputation-mode="person" type="button">개인</button>
+                </div>
+                <input id="reputationSearch" type="search" placeholder="팀명, 이름, 전화/KFA 뒷자리 검색" />
+              </div>
+              <div class="ranking-table" id="rankingTable"></div>
+              <div class="reputation-feed" id="reputationFeed"></div>
+            </section>
+          </div>
+        </section>
+          </div>
+
+          <aside class="ad-rail" aria-label="지역 광고">
+            <a class="ad-unit" href="#finder">
+              <span>지역 광고</span>
+              <strong>풋살장·축구장 예약</strong>
+              <small>검색 지역 기반 노출</small>
+            </a>
+            <a class="ad-unit" href="#trust">
+              <span>팀 운영</span>
+              <strong>유니폼·보험·대회</strong>
+              <small>팀장 트래픽 타겟</small>
+            </a>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
